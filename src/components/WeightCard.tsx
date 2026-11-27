@@ -6,7 +6,7 @@ import { useData } from '../hooks/useAppData';
 import { useChartTheme } from '../hooks/useChartTheme';
 import { fmt, fmtLong } from '../lib/date';
 import { Link } from 'react-router-dom';
-import { bodyFatLabel, bodyFatReady, estimateBodyFat } from '../lib/body';
+import { bodyFatLabel, bodyFatMethod, bodyFatReady, estimateBodyFat } from '../lib/body';
 import { cn, Delta } from './ui';
 
 export function formatKg(v: number) {
@@ -257,7 +257,11 @@ export function WeightCard() {
           {points.length === 1 ? 'Grafik için en az iki ölçüm gerekli — gelecek pazartesi görüşürüz.' : 'Henüz ölçüm yok.'}
         </p>
       )}
-      {showFat && <p className="mt-2 text-xs text-muted">RFM yöntemiyle boy ve bel çevresinden tahmin edilir (±%3–4). Eğilimi izlemek için iyi, kesin ölçüm değildir.</p>}
+      {showFat && (
+        <p className="mt-2 text-xs text-muted">
+          {bodyFatMethod(data.settings) === 'navy' ? 'ABD Donanması formülüyle bel, boyun ve boydan' : 'RFM yöntemiyle boy ve bel çevresinden'} tahmin edilir (±%3–4). Eğilimi izlemek için iyi, kesin ölçüm değildir.
+        </p>
+      )}
     </section>
   );
 }

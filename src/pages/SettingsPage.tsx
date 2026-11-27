@@ -54,6 +54,8 @@ function BodySection() {
   const { settings } = useData();
   const [h, setH] = useState(settings.heightCm ? String(settings.heightCm) : '');
   useEffect(() => setH(settings.heightCm ? String(settings.heightCm) : ''), [settings.heightCm]);
+  const [neck, setNeck] = useState(settings.neckCm ? String(settings.neckCm).replace('.', ',') : '');
+  useEffect(() => setNeck(settings.neckCm ? String(settings.neckCm).replace('.', ',') : ''), [settings.neckCm]);
   return (
     <Card title="Vücut ölçüleri">
       <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -71,6 +73,23 @@ function BodySection() {
             }}
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
             aria-label="Boy (cm)"
+          />
+          cm
+        </label>
+        <label className="flex items-center gap-2">
+          Boyun
+          <input
+            inputMode="decimal"
+            className="input w-20 py-1.5 text-right tabular-nums"
+            placeholder="—"
+            value={neck}
+            onChange={(e) => setNeck(e.target.value.replace(/[^0-9.,]/g, ''))}
+            onBlur={() => {
+              const n = Number(neck.replace(',', '.'));
+              void saveSettings({ neckCm: n >= 25 && n <= 60 ? Math.round(n * 10) / 10 : null });
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            aria-label="Boyun çevresi (cm)"
           />
           cm
         </label>
@@ -92,7 +111,8 @@ function BodySection() {
         </div>
       </div>
       <p className="mt-2 text-xs text-muted">
-        Kilo kartındaki tahmini yağ oranı (RFM yöntemi) boy, cinsiyet ve haftalık bel ölçünden hesaplanır.
+        Boyun girildiyse yağ oranı ABD Donanması formülüyle (bel + boyun + boy), girilmediyse RFM ile (bel + boy) hesaplanır.
+        Boyunu âdem elmasının hemen altından ölç; birkaç ayda bir güncellemen yeterli.
       </p>
     </Card>
   );

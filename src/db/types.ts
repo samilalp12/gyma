@@ -22,6 +22,8 @@ export interface Settings {
   /** Yağ oranı tahmini için: boy (cm) ve cinsiyet */
   heightCm?: number | null;
   sex?: 'male' | 'female' | null;
+  /** Boyun çevresi (cm) — varsa ABD Donanması formülü kullanılır */
+  neckCm?: number | null;
   /** Ekran süresi takibi açık mı (kapalıyken check-in, skor ve grafiklerden çıkar) */
   screenTimeEnabled?: boolean;
   /** Odak kategorileri (ders, kitap…) */

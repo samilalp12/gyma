@@ -10,7 +10,7 @@ Tamamen Türkçe, **hesap yok, sunucu yok**: tüm veriler senin cihazında (Inde
   Klavyeyle hızlı; sabaha kalırsa dünün tarihine yazar.
 - **Bugün yapılacaklar + bekleyen işler:** Eisenhower çeyrekleri (Ç1–Ç4), sürükle-bırak sıralama.
 - **Rutinler:** sabah / gün içi / akşam, haftanın günleri, seriler, ölçüm rutini (haftalık kilo + bel).
-- **Tahmini yağ oranı:** boy, cinsiyet ve bel çevresinden RFM yöntemiyle (±%3–4); kilo grafiğinde Kilo / Yağ % seçimi.
+- **Tahmini yağ oranı:** boyun girildiyse ABD Donanması formülü (bel + boyun + boy), yoksa RFM (bel + boy); ±%3–4; kilo grafiğinde Kilo / Yağ % seçimi.
 - **Odak seansları:** tek tıkla başlat, serbest ya da hedef süreli, kategori bazında istatistikler.
 - **Hedefler:** haftalık / aylık, ilerleme çubuğu ya da tek iş.
 - **Korelasyonlar:** "Seni ne etkiliyor?" — uyku, ekran süresi, sabah rutini, odak ve disiplin arasındaki ilişkiler.
