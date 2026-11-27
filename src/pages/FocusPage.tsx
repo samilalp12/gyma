@@ -217,7 +217,6 @@ function CategoryManager() {
           <Plus size={16} />
         </button>
       </form>
-      <p className="mt-2 text-xs text-muted">Ada tıklayınca düzenlenir, renk noktasına tıklayınca renk değişir. Silinen kategorinin geçmiş seansları korunur.</p>
     </Card>
   );
 }

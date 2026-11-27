@@ -12,21 +12,7 @@ import { useData } from '../hooks/useAppData';
 import { scoreCell } from '../lib/cells';
 import { moodEmoji } from '../lib/constants';
 import { addDaysISO, dateRange, fmtLong, formatHours, formatMinutes, isoWeekday, lastNDays, nowHHmm, weekStartISO } from '../lib/date';
-import { completion, dayScore, disciplineStats, habitStats, pctChange, periodStats, screenOn } from '../lib/metrics';
-import { focusTotal } from '../lib/focus';
-
-/** Duruma göre kısa, cesaretlendirici bir cümle */
-function motivationLine(data: ReturnType<typeof useData>): string {
-  const c = completion(data, data.today);
-  const ds = disciplineStats(data);
-  const focus = focusTotal(data, data.today);
-  if (c.total > 0 && c.done === c.total) return 'Bugünün listesi bitti — harika iş 🎉';
-  if (ds.current >= 7) return `${ds.current} gündür temizsin. Bu seri senin eserin 💪`;
-  if (focus >= 90) return `Bugün ${Math.round(focus)} dakika odaklandın. Çok iyi gidiyor 🔥`;
-  if (c.total > 0 && c.done / c.total >= 0.5) return 'Yarısını geçtin, devam 👊';
-  if (ds.current > 0) return `Temiz serin ${ds.current} gün. Bir gün daha ekle ✨`;
-  return 'Küçük bir adım yeter: bir iş seç, 25 dakika başlat.';
-}
+import { dayScore, disciplineStats, habitStats, pctChange, periodStats, screenOn } from '../lib/metrics';
 
 /** "Rutinler %50 · disiplin %50" — ekran süresi kapalıysa onu dışarıda bırakır */
 function weightText(data: ReturnType<typeof useData>) {
@@ -52,7 +38,6 @@ export function OverviewPage() {
   const data = useData();
   const navigate = useNavigate();
   const { today } = data;
-  const motivation = useMemo(() => motivationLine(data), [data]);
 
   const stats = useMemo(() => {
     const ws = weekStartISO(today);
@@ -77,7 +62,7 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title={greeting()} subtitle={<>{fmtLong(today)} · <span className="text-fg">{motivation}</span></>} />
+      <PageHeader title={greeting()} subtitle={fmtLong(today)} />
 
 
       <div className="mb-5 grid gap-5 lg:grid-cols-3">
