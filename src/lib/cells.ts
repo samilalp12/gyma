@@ -69,8 +69,7 @@ export function disciplineCell(data: AppData) {
     if (mOk != null) extra.push(`Sabah: ${day.morningPhoneMin != null ? `${day.morningPhoneMin} dk ` : ''}${mOk ? '✓' : '✗'}`);
     const tail = extra.length ? `\n${extra.join(' · ')}` : '';
     if (!day.clean) {
-      const cause = day.trigger?.causes?.join(', ');
-      return { level: 4, tone: 'bad', label: `Bozuldu${cause ? ` · ${cause}` : ''}${tail}` };
+      return { level: 4, tone: 'bad', label: `Bozuldu${tail}` };
     }
     const run = runs.get(date) ?? 1;
     // Temiz ama tetikleyici içerik varsa en açık yeşil

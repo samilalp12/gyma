@@ -19,6 +19,9 @@ export interface Settings {
   theme: Theme;
   /** Uyanınca telefona bakmadan geçirilmesi gereken en az süre (dk) */
   morningPhoneLimit?: number;
+  /** Yağ oranı tahmini için: boy (cm) ve cinsiyet */
+  heightCm?: number | null;
+  sex?: 'male' | 'female' | null;
   /** Ekran süresi takibi açık mı (kapalıyken check-in, skor ve grafiklerden çıkar) */
   screenTimeEnabled?: boolean;
   /** Odak kategorileri (ders, kitap…) */

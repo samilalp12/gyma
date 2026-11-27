@@ -30,6 +30,7 @@ export function SettingsPage() {
       <PageHeader title="Ayarlar" />
       <div className="space-y-5">
         <MorningLimitSection />
+        <BodySection />
         <ScreenToggle />
         {settings.screenTimeEnabled !== false && <AppsSection />}
         <RoutinesSection />
@@ -44,6 +45,56 @@ export function SettingsPage() {
         <DataSection />
       </div>
     </>
+  );
+}
+
+/* ---------------- Vücut (yağ oranı tahmini) ---------------- */
+
+function BodySection() {
+  const { settings } = useData();
+  const [h, setH] = useState(settings.heightCm ? String(settings.heightCm) : '');
+  useEffect(() => setH(settings.heightCm ? String(settings.heightCm) : ''), [settings.heightCm]);
+  return (
+    <Card title="Vücut ölçüleri">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">
+          Boy
+          <input
+            inputMode="numeric"
+            className="input w-20 py-1.5 text-right tabular-nums"
+            placeholder="—"
+            value={h}
+            onChange={(e) => setH(e.target.value.replace(/[^0-9]/g, ''))}
+            onBlur={() => {
+              const n = Number(h);
+              void saveSettings({ heightCm: n >= 120 && n <= 230 ? n : null });
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+            aria-label="Boy (cm)"
+          />
+          cm
+        </label>
+        <div className="flex rounded-[10px] border border-line p-0.5" role="group" aria-label="Cinsiyet">
+          {(
+            [
+              ['male', 'Erkek'],
+              ['female', 'Kadın'],
+            ] as const
+          ).map(([k, l]) => (
+            <button
+              key={k}
+              onClick={() => void saveSettings({ sex: k })}
+              className={cn('cursor-pointer rounded-lg px-3 py-1.5 text-sm', settings.sex === k ? 'bg-card-2 text-fg' : 'text-muted')}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        Kilo kartındaki tahmini yağ oranı (RFM yöntemi) boy, cinsiyet ve haftalık bel ölçünden hesaplanır.
+      </p>
+    </Card>
   );
 }
 

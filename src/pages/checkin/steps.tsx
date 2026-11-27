@@ -5,7 +5,7 @@ import { addTask, deleteTask, moveTaskToNextDay, setRoutineDone, setTaskDone } f
 import { QuadrantBadge } from '../../components/Eisenhower';
 import { Checkbox, cn, Kbd, ProgressBar } from '../../components/ui';
 import { useData } from '../../hooks/useAppData';
-import { CAUSES, ENERGY_LABELS, MOOD_MAX, moodEmoji, moodLabel, PLACES, TIME_SLOTS } from '../../lib/constants';
+import { ENERGY_LABELS, MOOD_MAX, moodEmoji, moodLabel } from '../../lib/constants';
 import { addDaysISO, fmt, formatHours, formatMinutes } from '../../lib/date';
 import { dueRoutines, isRoutineDone, morningLimit } from '../../lib/metrics';
 import { type CheckinForm, parseMinutes, parsePhoneTotal, parseSleep } from './form';
@@ -353,9 +353,6 @@ export function StepDiscipline({ form, update }: StepProps) {
     else if (key === 'h' || key === 'n') answer(false);
   });
 
-  const t = form.trigger;
-  const setT = (p: Partial<typeof t>) => update({ trigger: { ...t, ...p } });
-  const slipped = form.clean === false || form.porn === true;
 
   return (
     <div>
@@ -436,58 +433,10 @@ export function StepDiscipline({ form, update }: StepProps) {
         <Kbd>E</Kbd>/<Kbd>H</Kbd> sırayla soruları yanıtlar
       </p>
 
-      {slipped && (
-        <div className="mt-5 space-y-4 rounded-xl border border-line bg-bg p-4">
-          <div className="text-sm text-muted">Sorun değil — kayıt tutmak da ilerleme. Ne oldu? (opsiyonel)</div>
-          <ChipGroup
-            label="Saat"
-            options={TIME_SLOTS.map((s) => ({ value: s.key, label: `${s.label} ${s.range}` }))}
-            value={t.slot ? [t.slot] : []}
-            onToggle={(v) => setT({ slot: t.slot === v ? undefined : v })}
-          />
-          <ChipGroup
-            label="Ortam"
-            options={PLACES.map((p) => ({ value: p, label: p }))}
-            value={t.place ? [t.place] : []}
-            onToggle={(v) => setT({ place: t.place === v ? undefined : v })}
-          />
-          <ChipGroup
-            label="Ne tetikledi?"
-            options={CAUSES.map((c) => ({ value: c, label: c }))}
-            value={t.causes}
-            onToggle={(v) => setT({ causes: t.causes.includes(v) ? t.causes.filter((x) => x !== v) : [...t.causes, v] })}
-          />
-          <input className="input" placeholder="Serbest not…" value={t.note ?? ''} onChange={(e) => setT({ note: e.target.value })} />
-        </div>
-      )}
     </div>
   );
 }
 
-function ChipGroup({
-  label,
-  options,
-  value,
-  onToggle,
-}: {
-  label: string;
-  options: { value: string; label: string }[];
-  value: string[];
-  onToggle: (v: string) => void;
-}) {
-  return (
-    <div>
-      <div className="label mb-2">{label}</div>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((o) => (
-          <button key={o.value} type="button" className={cn('chip', value.includes(o.value) && 'chip-on')} onClick={() => onToggle(o.value)}>
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* ---------------- 4. Uyku ---------------- */
 
