@@ -1,7 +1,7 @@
 import { Scale } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { setWeight } from '../db/actions';
+import { setWaist, setWeight } from '../db/actions';
 import { useData } from '../hooks/useAppData';
 import { useChartTheme } from '../hooks/useChartTheme';
 import { fmt, fmtLong } from '../lib/date';
@@ -16,41 +16,63 @@ function parseKg(s: string): number | null {
   return s.trim() && Number.isFinite(n) && n > 20 && n < 400 ? Math.round(n * 10) / 10 : null;
 }
 
-/** Satır içi kg kutusu: Enter / odaktan çıkınca kaydeder; sürükle-bırakı tetiklemez. */
-export function WeightInput({ date, className }: { date: string; className?: string }) {
+function parseCm(s: string): number | null {
+  const n = Number(s.trim().replace(',', '.'));
+  return s.trim() && Number.isFinite(n) && n > 30 && n < 250 ? Math.round(n * 10) / 10 : null;
+}
+
+type Measure = 'weight' | 'waist';
+const MEASURE = {
+  weight: { unit: 'kg', label: 'Kilo (kg)', parse: parseKg, save: setWeight },
+  waist: { unit: 'cm bel', label: 'Bel çevresi (cm)', parse: parseCm, save: setWaist },
+} as const;
+
+/** Satır içi ölçüm kutusu (kg ya da bel cm): Enter / odaktan çıkınca kaydeder; sürükle-bırakı tetiklemez. */
+function MeasureInput({ date, kind }: { date: string; kind: Measure }) {
   const { days } = useData();
-  const saved = days.get(date)?.weight ?? null;
+  const m = MEASURE[kind];
+  const saved = days.get(date)?.[kind] ?? null;
   const [text, setText] = useState(saved != null ? formatKg(saved) : '');
   useEffect(() => setText(saved != null ? formatKg(saved) : ''), [saved]);
 
   const commit = () => {
-    const kg = parseKg(text);
+    const v = m.parse(text);
     if (!text.trim()) {
-      if (saved != null) void setWeight(date, null);
+      if (saved != null) void m.save(date, null);
       return;
     }
-    if (kg == null) return setText(saved != null ? formatKg(saved) : '');
-    if (kg !== saved) void setWeight(date, kg);
+    if (v == null) return setText(saved != null ? formatKg(saved) : '');
+    if (v !== saved) void m.save(date, v);
   };
 
   return (
-    <span
-      className={cn('flex shrink-0 items-center gap-1', className)}
-      // Satırın sürükle-bırak dinleyicilerine ulaşmasın
-      onMouseDown={(e) => e.stopPropagation()}
-      onTouchStart={(e) => e.stopPropagation()}
-    >
+    <span className="flex shrink-0 items-center gap-1">
       <input
         inputMode="decimal"
         placeholder="—"
-        aria-label="Kilo (kg)"
-        className="input w-20 py-1 text-right tabular-nums"
+        aria-label={m.label}
+        className={cn('input py-1 text-right tabular-nums', kind === 'weight' ? 'w-20' : 'w-16')}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       />
-      <span className="text-xs text-muted">kg</span>
+      <span className="text-xs text-muted">{m.unit}</span>
+    </span>
+  );
+}
+
+/** Kilo + bel kutuları yan yana (kilo rutininin satırında ve kilo kartında) */
+export function WeightInput({ date, className }: { date: string; className?: string }) {
+  return (
+    <span
+      className={cn('flex shrink-0 items-center gap-2', className)}
+      // Satırın sürükle-bırak dinleyicilerine ulaşmasın
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+    >
+      <MeasureInput date={date} kind="weight" />
+      <MeasureInput date={date} kind="waist" />
     </span>
   );
 }
@@ -66,7 +88,7 @@ export function WeightCard() {
         .filter((d) => d.weight != null)
         .sort((a, b) => (a.date < b.date ? -1 : 1))
         .slice(-26)
-        .map((d) => ({ date: d.date, label: fmt(d.date, 'd MMM'), kg: d.weight as number })),
+        .map((d) => ({ date: d.date, label: fmt(d.date, 'd MMM'), kg: d.weight as number, waist: d.waist ?? null })),
     [data.days],
   );
 
@@ -131,7 +153,10 @@ export function WeightCard() {
                 {...ct.tooltip}
                 cursor={{ stroke: ct.grid }}
                 labelFormatter={(_, p) => (p?.[0] ? fmtLong(p[0].payload.date) : '')}
-                formatter={(v: number) => [`${formatKg(v)} kg`, 'Kilo']}
+                formatter={(v, _n, item) => {
+                  const waist = (item?.payload as { waist: number | null } | undefined)?.waist;
+                  return [`${formatKg(Number(v))} kg${waist != null ? ` · bel ${formatKg(waist)} cm` : ''}`, 'Kilo'];
+                }}
               />
               <Line
                 dataKey="kg"

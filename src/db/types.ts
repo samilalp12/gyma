@@ -81,16 +81,14 @@ export interface DayLog {
   sleep?: number | null;
   /** Tetikleyici içerik tüketildi mi (null = girilmedi) */
   porn?: boolean | null;
-  /** Kaç kez dürtüye kapılındı */
-  urges?: number | null;
   /** Uyandıktan kaç dakika sonra telefona bakıldı */
   morningPhoneMin?: number | null;
   /** Uyanınca en az MORNING_PHONE_LIMIT dk telefona bakılmadı mı */
   morningPhoneOk?: boolean | null;
-  /** Gün içinde kaç kez erteleme yapıldı */
-  procrastination?: number | null;
   /** Tartı (kg) — haftalık ölçüm */
   weight?: number | null;
+  /** Bel çevresi (cm) — kiloyla aynı gün, isteğe bağlı */
+  waist?: number | null;
   note: string;
   /** Check-in tamamlandı mı */
   closed: boolean;
@@ -136,8 +134,6 @@ export interface Task {
   /** Eisenhower: eski kayıtlarda yoksa false kabul edilir */
   important?: boolean;
   urgent?: boolean;
-  /** Günün Tuğlası (yalnızca Ç2 + tarihli işler, günde en fazla bir) */
-  brick?: { start: string; end: string } | null;
 }
 
 export type GoalPeriod = 'week' | 'month';

@@ -65,7 +65,6 @@ export function disciplineCell(data: AppData) {
     if (day?.clean == null) return null;
     const extra: string[] = [];
     if (day.porn != null) extra.push(day.porn ? 'İçerik: evet' : 'İçerik: yok');
-    if (day.urges) extra.push(`Dürtü: ${day.urges}`);
     const mOk = morningOkOf(data, day);
     if (mOk != null) extra.push(`Sabah: ${day.morningPhoneMin != null ? `${day.morningPhoneMin} dk ` : ''}${mOk ? '✓' : '✗'}`);
     const tail = extra.length ? `\n${extra.join(' · ')}` : '';

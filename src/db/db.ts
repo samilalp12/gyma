@@ -65,6 +65,24 @@ class GymaDB extends Dexie {
     this.version(4).stores({ goals: 'id, order, [period+start]' });
     // v5: odak seansları
     this.version(5).stores({ sessions: 'id, date' });
+    // v6: dürtü / erteleme sayaçları ve Günün Tuğlası kaldırıldı — eski veriler silinir
+    this.version(6)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx
+          .table('days')
+          .toCollection()
+          .modify((d: Record<string, unknown>) => {
+            delete d.urges;
+            delete d.procrastination;
+          });
+        await tx
+          .table('tasks')
+          .toCollection()
+          .modify((t: Record<string, unknown>) => {
+            delete t.brick;
+          });
+      });
   }
 }
 
@@ -86,8 +104,6 @@ export function emptyDay(date: string): DayLog {
     energy: null,
     sleep: null,
     porn: null,
-    urges: null,
-    procrastination: null,
     note: '',
     closed: false,
     updatedAt: Date.now(),

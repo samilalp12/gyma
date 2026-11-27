@@ -3,10 +3,10 @@ import { useMemo } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useData } from '../hooks/useAppData';
 import { useChartTheme } from '../hooks/useChartTheme';
-import { fmt, fmtLong, lastNDays } from '../lib/date';
+import { fmt, fmtLong, monthName, monthToDate } from '../lib/date';
 import { avg, morningLimit, morningOkOf } from '../lib/metrics';
 
-/** Uyandıktan sonra telefona ilk bakış dakikası — son 30 gün, sınır çizgisiyle. */
+/** Uyandıktan sonra telefona ilk bakış dakikası — bu ay, sınır çizgisiyle. */
 export function MorningPhoneCard() {
   const data = useData();
   const ct = useChartTheme();
@@ -14,7 +14,7 @@ export function MorningPhoneCard() {
 
   const rows = useMemo(
     () =>
-      lastNDays(30, data.today).map((d) => {
+      monthToDate(data.today).map((d) => {
         const day = data.days.get(d);
         return { date: d, label: fmt(d, 'd'), min: day?.morningPhoneMin ?? null, ok: morningOkOf(data, day) };
       }),
@@ -31,7 +31,7 @@ export function MorningPhoneCard() {
     <section className="mb-5 rounded-card border border-line bg-card p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Sunrise size={15} className="text-[#c98500]" /> Uyanınca telefona ilk bakış
+          <Sunrise size={15} className="text-[#c98500]" /> Uyanınca telefona ilk bakış · {monthName(data.today)}
         </h2>
         <p className="text-xs text-muted">
           ort. <span className="font-semibold text-fg">{Math.round(average)} dk</span> · en iyi {fmt(best.date, 'd MMM')}{' '}
@@ -42,7 +42,7 @@ export function MorningPhoneCard() {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 16, right: 56, left: 0, bottom: 0 }}>
             <CartesianGrid stroke={ct.grid} vertical={false} />
-            <XAxis dataKey="label" tick={{ fill: ct.axis, fontSize: 10 }} tickLine={false} axisLine={{ stroke: ct.grid }} interval={2} />
+            <XAxis dataKey="label" tick={{ fill: ct.axis, fontSize: 10 }} tickLine={false} axisLine={{ stroke: ct.grid }} interval={rows.length > 16 ? 1 : 0} />
             <YAxis domain={[0, Math.ceil(top / 10) * 10]} tick={{ fill: ct.axis, fontSize: 11 }} tickLine={false} axisLine={false} width={32} unit="" />
             <Tooltip
               {...ct.tooltip}

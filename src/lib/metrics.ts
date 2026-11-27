@@ -1,6 +1,6 @@
 import type { DayLog, FocusSession, Goal, ISODate, Routine, Settings, Task, TrackedApp } from '../db/types';
 import { MORNING_PHONE_LIMIT, partOrder } from './constants';
-import { addDaysISO, dateRange, isoWeekday, lastNDays } from './date';
+import { addDaysISO, dateRange, isoWeekday, monthToDate } from './date';
 
 /** Uygulama genelinde tek seferde yüklenen veri seti (kişisel kullanım için küçük). */
 export interface AppData {
@@ -200,8 +200,9 @@ export interface DisciplineStats {
   longest: number;
   totalClean: number;
   totalEntered: number;
-  last30Clean: number;
-  last30Entered: number;
+  /** Bu takvim ayı (1'inden bugüne) */
+  monthClean: number;
+  monthEntered: number;
   /** Tetikleyici içeriksiz günlerin mevcut serisi */
   pornFreeCurrent: number;
   /** Sabah telefonsuz günlerin mevcut serisi */
@@ -232,12 +233,12 @@ export function disciplineStats(data: AppData): DisciplineStats {
     prev = d.date;
   }
 
-  let last30Clean = 0;
-  let last30Entered = 0;
-  for (const date of lastNDays(30, today)) {
+  let monthClean = 0;
+  let monthEntered = 0;
+  for (const date of monthToDate(today)) {
     const c = data.days.get(date)?.clean;
-    if (c != null) last30Entered++;
-    if (c === true) last30Clean++;
+    if (c != null) monthEntered++;
+    if (c === true) monthClean++;
   }
   let pc = data.days.get(today)?.porn == null ? addDaysISO(today, -1) : today;
   let pornFreeCurrent = 0;
@@ -259,26 +260,18 @@ export function disciplineStats(data: AppData): DisciplineStats {
     longest: Math.max(longest, current),
     totalClean,
     totalEntered: sorted.length,
-    last30Clean,
-    last30Entered,
+    monthClean,
+    monthEntered,
     pornFreeCurrent,
   };
 }
 
-/* ---------------- Dürtü / içerik / erteleme ---------------- */
+/* ---------------- İçerik / sabah telefonu ---------------- */
 
 export interface HabitStats {
   /** İçerik sorusu girilen gün sayısı ve bunlardan içeriksiz olanlar */
   pornEntered: number;
   pornFree: number;
-  /** Günlük ortalama dürtü sayısı (girilen günler) */
-  urgesAvg: number | null;
-  urgesTotal: number;
-  /** Günlük ortalama erteleme (girilen günler) */
-  procrastAvg: number | null;
-  procrastTotal: number;
-  /** Dönemde "yarına taşı" yapılan iş sayısı (o tarihlere atanmış işlerin erteleme sayısı) */
-  movedTasks: number;
   /** Sabah telefonsuz: girilen gün, başarılı gün, ortalama ilk bakış dakikası */
   morningEntered: number;
   morningOk: number;
@@ -288,9 +281,6 @@ export interface HabitStats {
 export function habitStats(data: AppData, dates: ISODate[]): HabitStats {
   let pornEntered = 0;
   let pornFree = 0;
-  const urges: number[] = [];
-  const procs: number[] = [];
-  let movedTasks = 0;
   let morningEntered = 0;
   let morningOk = 0;
   const morningMins: number[] = [];
@@ -301,25 +291,16 @@ export function habitStats(data: AppData, dates: ISODate[]): HabitStats {
       pornEntered++;
       if (!day.porn) pornFree++;
     }
-    if (day?.urges != null) urges.push(day.urges);
-    if (day?.procrastination != null) procs.push(day.procrastination);
     const mOk = morningOkOf(data, day);
     if (mOk != null) {
       morningEntered++;
       if (mOk) morningOk++;
     }
     if (day?.morningPhoneMin != null) morningMins.push(day.morningPhoneMin);
-    for (const t of data.tasksByDate.get(d) ?? []) movedTasks += t.moved;
   }
-  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
   return {
     pornEntered,
     pornFree,
-    urgesAvg: avg(urges),
-    urgesTotal: sum(urges),
-    procrastAvg: avg(procs),
-    procrastTotal: sum(procs),
-    movedTasks,
     morningEntered,
     morningOk,
     morningAvgMin: avg(morningMins),
@@ -343,7 +324,8 @@ export function cleanRunLengths(data: AppData): Map<ISODate, number> {
 export interface RoutineStats {
   current: number;
   longest: number;
-  last30Rate: number | null;
+  /** Bu ay planlı günlerde yapılma oranı */
+  monthRate: number | null;
 }
 
 export function routineStats(data: AppData, r: Routine): RoutineStats {
@@ -371,12 +353,12 @@ export function routineStats(data: AppData, r: Routine): RoutineStats {
 
   let due = 0;
   let done = 0;
-  for (const d of lastNDays(30, today)) {
+  for (const d of monthToDate(today)) {
     if (!isRoutineDue(r, d)) continue;
     due++;
     if (isRoutineDone(data, r.id, d)) done++;
   }
-  return { current, longest: Math.max(longest, current), last30Rate: due ? done / due : null };
+  return { current, longest: Math.max(longest, current), monthRate: due ? done / due : null };
 }
 
 /* ---------------- Dönem istatistikleri ---------------- */

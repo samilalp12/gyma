@@ -18,7 +18,7 @@ export function InsightsCard({ limit = 4, compact = false }: { limit?: number; c
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <Sparkles size={15} className="text-[#c98500]" /> Seni ne etkiliyor?
         </h2>
-        <span className="text-xs text-muted">son 90 gün · {daysWithData} günlük veri</span>
+        <span className="text-xs text-muted">son 3 ay · {daysWithData} günlük veri</span>
       </div>
       {shown.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-muted">

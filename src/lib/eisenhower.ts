@@ -32,11 +32,6 @@ export function completedOn(t: Task): ISODate | null {
   return t.doneAt ? todayISO(new Date(t.doneAt)) : null;
 }
 
-/** Bir tarihteki Günün Tuğlası */
-export function brickOf(data: AppData, date: ISODate): Task | undefined {
-  return (data.tasksByDate.get(date) ?? []).find((t) => t.brick);
-}
-
 /** tarih → o gün tamamlanan işler (tarihsiz işler dahil) */
 export function doneTasksByDay(data: AppData): Map<ISODate, Task[]> {
   const out = new Map<ISODate, Task[]>();
@@ -53,26 +48,18 @@ export function doneTasksByDay(data: AppData): Map<ISODate, Task[]> {
 }
 
 /**
- * Heatmap: tamamlanan önemli işlere (Ç1 + Ç2) göre.
- * 0 = boş · 1 = açık · 2 = orta · 3+ = koyu. Sadece Ç3/Ç4 bitirilen gün yeşil olmaz.
+ * Heatmap: o gün tamamlanan tüm işler (her çeyrek).
+ * 0 = boş · 1 = açık · 2 = orta · 3+ = koyu. Tooltip'te işler çeyrekleriyle listelenir.
  */
 export function importantCell(data: AppData) {
   const byDay = doneTasksByDay(data);
   return (date: string): HeatCell | null => {
     const done = byDay.get(date) ?? [];
     if (done.length === 0) return null;
-    const imp = done.filter((t) => t.important);
-    const level: HeatLevel = imp.length === 0 ? 0 : imp.length === 1 ? 2 : imp.length === 2 ? 3 : 4;
-    const names = (q: Quadrant) =>
-      imp
-        .filter((t) => quadrant(t) === q)
-        .map((t) => (t.brick ? `🧱 ${t.title}` : t.title))
-        .join(', ');
-    const lines: string[] = [];
-    if (names(1)) lines.push(`Ç1: ${names(1)}`);
-    if (names(2)) lines.push(`Ç2: ${names(2)}`);
-    if (!imp.length) lines.push('Önemli iş yok (yalnızca Ç3/Ç4)');
-    lines.push(`Toplam tamamlanan: ${done.length} iş`);
+    const level: HeatLevel = done.length === 1 ? 2 : done.length === 2 ? 3 : 4;
+    const lines = done.slice(0, 6).map((t) => `${QUADRANT_INFO[quadrant(t)].short} · ${t.title}`);
+    if (done.length > 6) lines.push(`+${done.length - 6} iş daha`);
+    lines.push(`Toplam ${done.length} iş`);
     return { level, label: lines.join('\n') };
   };
 }

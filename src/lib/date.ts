@@ -106,3 +106,11 @@ export function formatHours(h: number | null | undefined): string {
   if (h == null || Number.isNaN(h)) return '—';
   return formatMinutes(h * 60);
 }
+
+/** Ayın 1'inden verilen güne kadar (dahil) */
+export function monthToDate(today: ISODate = todayISO()): ISODate[] {
+  return dateRange(`${today.slice(0, 8)}01`, today);
+}
+
+/** "Kasım" */
+export const monthName = (d: ISODate) => fmt(d, 'LLLL');

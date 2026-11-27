@@ -63,7 +63,7 @@ export function OverviewPage() {
       thisWeek,
       screenDelta: pctChange(thisWeek.screenAvg, lastWeek.screenAvg),
       phoneDelta: pctChange(thisWeek.phoneAvg, lastWeek.phoneAvg),
-      habits7: habitStats(data, lastNDays(7, today)),
+      habits7: habitStats(data, dateRange(weekStartISO(today), today)),
       last7: periodStats(data, lastNDays(7, today)),
       todayScore: dayScore(data, today).score,
     };
@@ -166,9 +166,14 @@ export function OverviewPage() {
               />
             ))}
             <Stat
-              label="Erteleme · son 7 gün"
-              value={stats.habits7.procrastAvg != null ? `${stats.habits7.procrastAvg.toFixed(1)}` : '—'}
-              sub={stats.habits7.procrastAvg != null ? `günlük ort. · ${stats.habits7.movedTasks} iş yarına taşındı` : 'Check-in’de erteleme sayını gir'}
+              label="Sabah telefonsuz · bu hafta"
+              value={stats.habits7.morningEntered ? `${stats.habits7.morningOk}/${stats.habits7.morningEntered}` : '—'}
+              sub={
+                stats.habits7.morningAvgMin != null
+                  ? `ilk bakış ort. ${Math.round(stats.habits7.morningAvgMin)} dk sonra`
+                  : 'Check-in’de sabah sorusunu yanıtla'
+              }
+              tone={stats.habits7.morningEntered && stats.habits7.morningOk === stats.habits7.morningEntered ? 'good' : undefined}
               to="/disiplin"
             />
             <Stat

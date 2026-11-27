@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { saveDay } from '../../db/actions';
-import { cn, Kbd } from '../../components/ui';
+import { cn } from '../../components/ui';
 import { useData } from '../../hooks/useAppData';
 import { checkinTarget } from '../../lib/checkin';
 import { screenOn } from '../../lib/metrics';
@@ -211,7 +211,7 @@ function Wizard({
           </div>
 
           {STEPS[step].key === 'screen' && <StepScreen form={form} update={update} />}
-          {STEPS[step].key === 'tasks' && <StepTasks date={date} form={form} update={update} />}
+          {STEPS[step].key === 'tasks' && <StepTasks date={date} />}
           {STEPS[step].key === 'discipline' && <StepDiscipline form={form} update={update} />}
           {STEPS[step].key === 'sleep' && <StepSleep date={date} form={form} update={update} onDone={next} />}
           {STEPS[step].key === 'mood' && <StepMood form={form} update={update} onDone={next} />}
@@ -221,9 +221,6 @@ function Wizard({
             <button className="btn-ghost" onClick={back} disabled={step === 0}>
               <ChevronLeft size={16} /> Geri
             </button>
-            <span className="hidden text-xs text-muted sm:inline">
-              <Kbd>Enter</Kbd> sonraki · <Kbd>Shift</Kbd>+<Kbd>Enter</Kbd> geri
-            </span>
             <button className="btn-primary" onClick={next}>
               {step === STEPS.length - 1 ? 'Günü kapat' : 'Sonraki'} <ChevronRight size={16} />
             </button>

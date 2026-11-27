@@ -193,7 +193,10 @@ function CategoryManager() {
                 void saveFocusCategories(cats.map((x) => (x.id === c.id ? { ...x, color: next } : x)));
               }}
             />
-            {c.name}
+            <CategoryName
+              name={c.name}
+              onSave={(n) => void saveFocusCategories(cats.map((x) => (x.id === c.id ? { ...x, name: n } : x)))}
+            />
             <button className="btn-icon h-6 w-6" title="Sil (geçmiş seanslar kalır)" onClick={() => void saveFocusCategories(cats.filter((x) => x.id !== c.id))}>
               <Trash2 size={12} />
             </button>
@@ -214,7 +217,44 @@ function CategoryManager() {
           <Plus size={16} />
         </button>
       </form>
-      <p className="mt-2 text-xs text-muted">Renk noktasına tıklayınca renk değişir. Silinen kategorinin geçmiş seansları korunur.</p>
+      <p className="mt-2 text-xs text-muted">Ada tıklayınca düzenlenir, renk noktasına tıklayınca renk değişir. Silinen kategorinin geçmiş seansları korunur.</p>
     </Card>
+  );
+}
+
+/** Tıklayınca düzenlenen kategori adı (Enter / odaktan çıkınca kaydeder, Esc vazgeçer). */
+function CategoryName({ name, onSave }: { name: string; onSave: (n: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(name);
+  if (!editing)
+    return (
+      <button
+        className="cursor-text rounded px-1 hover:bg-card-2"
+        title="Düzenlemek için tıkla"
+        onClick={() => {
+          setText(name);
+          setEditing(true);
+        }}
+      >
+        {name}
+      </button>
+    );
+  const commit = () => {
+    if (text.trim() && text.trim() !== name) onSave(text.trim());
+    setEditing(false);
+  };
+  return (
+    <input
+      autoFocus
+      className="w-28 rounded border border-accent bg-bg px-1 text-sm outline-none"
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit();
+        if (e.key === 'Escape') setEditing(false);
+      }}
+      onFocus={(e) => e.target.select()}
+    />
   );
 }

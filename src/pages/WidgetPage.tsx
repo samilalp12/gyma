@@ -1,4 +1,4 @@
-import { BrickWall, Flame, Gauge, ListChecks, Pause, Play, Square, StickyNote, Target, Timer } from 'lucide-react';
+import { Flame, Gauge, ListChecks, Pause, Play, Square, StickyNote, Target, Timer } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Checkbox, cn } from '../components/ui';
 import { addTask, pauseFocus, resumeFocus, setRoutineDone, setTaskDone, startFocusByName, stopFocus } from '../db/actions';
@@ -6,7 +6,6 @@ import { useData } from '../hooks/useAppData';
 import { checkinTarget } from '../lib/checkin';
 import { weekStartISO } from '../lib/date';
 import { openMainWindow } from '../lib/desktop';
-import { brickOf } from '../lib/eisenhower';
 import { categoryOf, FOCUS_SUGGESTIONS, focusTotal, formatClock, loadLastFocus, parseTarget, saveLastFocus, useFocusClock } from '../lib/focus';
 import { completion, dayScore, disciplineStats, dueRoutines, isRoutineDone } from '../lib/metrics';
 
@@ -193,28 +192,21 @@ function FocusPage() {
 function TodayPage() {
   const data = useData();
   const { today } = data;
-  const brick = brickOf(data, today);
   const items = useMemo(
     () => [
       ...dueRoutines(data, today)
         .filter((r) => !isRoutineDone(data, r.id, today))
         .map((r) => ({ id: r.id, title: r.title, toggle: () => setRoutineDone(r.id, today, true) })),
-      ...(data.tasksByDate.get(today) ?? []).filter((t) => !t.done && !t.brick).map((t) => ({ id: t.id, title: t.title, toggle: () => setTaskDone(t.id, true) })),
+      ...(data.tasksByDate.get(today) ?? []).filter((t) => !t.done).map((t) => ({ id: t.id, title: t.title, toggle: () => setTaskDone(t.id, true) })),
     ],
     [data, today],
   );
   const comp = completion(data, today);
-  const shown = items.slice(0, brick && !brick.done ? 3 : 4);
+  const shown = items.slice(0, 4);
 
   return (
     <div className="flex h-full flex-col">
-      {brick && !brick.done && (
-        <button onClick={() => void setTaskDone(brick.id, true)} className="mb-1 flex cursor-pointer items-center gap-1.5 truncate text-left text-[12px] font-medium text-accent" title="Günün Tuğlası · tamamla">
-          <BrickWall size={11} className="shrink-0" />
-          <span className="truncate">{brick.title}</span>
-        </button>
-      )}
-      {shown.length === 0 && !(brick && !brick.done) ? (
+      {shown.length === 0 ? (
         <div className="flex flex-1 items-center justify-center text-[12px] text-muted">Liste boş 🎉</div>
       ) : (
         <ul className="space-y-1">

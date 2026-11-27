@@ -8,8 +8,6 @@ export interface CheckinForm {
   phoneM: string;
   clean: boolean | null;
   porn: boolean | null;
-  urges: number | null;
-  procrastination: number | null;
   /** Uyanınca ilk dakikalar telefonsuz mu */
   morningOk: boolean | null;
   /** Uyandıktan kaç dk sonra telefona bakıldı (input metni) */
@@ -29,8 +27,6 @@ export function formFromDay(day: DayLog | undefined): CheckinForm {
     phoneM: day?.phoneTotal != null ? String(day.phoneTotal % 60) : '',
     clean: day?.clean ?? null,
     porn: day?.porn ?? null,
-    urges: day?.urges ?? null,
-    procrastination: day?.procrastination ?? null,
     morningOk: day?.morningPhoneOk ?? null,
     morningMin: day?.morningPhoneMin != null ? String(day.morningPhoneMin) : '',
     trigger: day?.trigger ?? { causes: [] },
@@ -81,8 +77,6 @@ export function formToPatch(form: CheckinForm, prev: DayLog | undefined, apps: T
     phoneTotal: parsePhoneTotal(form.phoneH, form.phoneM),
     clean: form.clean,
     porn: form.porn,
-    urges: form.urges,
-    procrastination: form.procrastination,
     morningPhoneMin: parseMinutes(form.morningMin),
     morningPhoneOk: form.morningOk,
     trigger: (form.clean === false || form.porn === true) && hasTrigger ? { ...form.trigger, note: form.trigger.note?.trim() } : undefined,

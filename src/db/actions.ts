@@ -32,6 +32,11 @@ export async function setWeight(date: string, kg: number | null) {
   await Promise.all(measureRoutines.map((r) => db.routineChecks.put({ routineId: r.id, date, done: kg != null })));
 }
 
+/** Bel çevresini (cm) o güne yazar. */
+export async function setWaist(date: string, cm: number | null) {
+  await saveDay(date, { waist: cm });
+}
+
 /* ---------- Rutinler ---------- */
 
 export async function setRoutineDone(routineId: string, date: string, done: boolean) {
@@ -99,30 +104,9 @@ export async function addTask(title: string, date: string | null, flags: { impor
   });
 }
 
-/** Başlık / önem / aciliyet güncelle. Görev Ç2 olmaktan çıkarsa tuğlalığı da kalkar. */
+/** Başlık / önem / aciliyet güncelle. */
 export async function updateTask(id: string, patch: { title?: string; important?: boolean; urgent?: boolean }) {
-  const t = await db.tasks.get(id);
-  if (!t) return;
-  const next = { ...t, ...patch };
-  const stillQ2 = !!next.important && !next.urgent;
-  await db.tasks.update(id, { ...patch, ...(stillQ2 ? {} : { brick: null }) });
-}
-
-/** Günün Tuğlası: o tarihteki diğer tuğlayı kaldırır, işi o güne atar ve saat aralığını yazar. */
-export async function setBrick(id: string, date: string, start: string, end: string) {
-  await db.transaction('rw', db.tasks, async () => {
-    await db.tasks
-      .where('date')
-      .equals(date)
-      .modify((t) => {
-        if (t.id !== id && t.brick) t.brick = null;
-      });
-    await db.tasks.update(id, { date, brick: { start, end } });
-  });
-}
-
-export async function clearBrick(id: string) {
-  await db.tasks.update(id, { brick: null });
+  await db.tasks.update(id, patch);
 }
 
 export async function setTaskDone(id: string, done: boolean) {
@@ -132,13 +116,12 @@ export async function setTaskDone(id: string, done: boolean) {
 export async function moveTaskToNextDay(id: string) {
   const t = await db.tasks.get(id);
   if (!t?.date) return;
-  await db.tasks.update(id, { date: addDaysISO(t.date, 1), moved: t.moved + 1, done: false, doneAt: null, brick: null });
+  await db.tasks.update(id, { date: addDaysISO(t.date, 1), moved: t.moved + 1, done: false, doneAt: null });
 }
 
 /** Bir işi güne ata (date) ya da genel listeye geri gönder (null). */
 export async function scheduleTask(id: string, date: string | null) {
-  // Başka güne giden iş, eski günün tuğlası olarak kalmasın
-  await db.tasks.update(id, { date, brick: null });
+  await db.tasks.update(id, { date });
 }
 
 export async function reorderTasks(ids: string[]) {

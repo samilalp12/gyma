@@ -19,7 +19,7 @@ export interface Insight {
   bN: number;
   /** Değerin biçimi */
   unit: 'num' | 'pct' | 'min';
-  /** Daha düşük olan mı iyi? (dürtü, erteleme, bozulma) */
+  /** Daha düşük olan mı iyi? (bozulma) */
   lowerIsBetter: boolean;
   /** Etki büyüklüğü (sıralama için) */
   strength: number;
@@ -64,8 +64,6 @@ export function computeInsights(data: AppData): { insights: Insight[]; daysWithD
 
   const sleep: Get<number> = (d) => day(d)?.sleep;
   const mood: Get<number> = (d) => day(d)?.mood;
-  const urges: Get<number> = (d) => day(d)?.urges;
-  const procr: Get<number> = (d) => day(d)?.procrastination;
   const slip: Get<number> = (d) => (day(d)?.clean == null ? null : day(d)!.clean ? 0 : 100);
   const screen: Get<number> = (d) => (day(d) ? overallScreen(data, d) : null);
   const focus: Get<number> = (d) => (day(d)?.closed ? focusTotal(data, d) : null);
@@ -107,22 +105,15 @@ export function computeInsights(data: AppData): { insights: Insight[]; daysWithD
     compare(dates, morningPhone, energy, { id: 'mphone-energy', aLabel: mpA, bLabel: mpB, metric: 'enerji', unit: 'num', lowerIsBetter: false }),
     compare(dates, morningPhone, mood, { id: 'mphone-mood', aLabel: mpA, bLabel: mpB, metric: 'mood', unit: 'num', lowerIsBetter: false }),
     compare(dates, morningPhone, focus, { id: 'mphone-focus', aLabel: mpA, bLabel: mpB, metric: 'odak süresi', unit: 'min', lowerIsBetter: false }),
-    compare(dates, morningPhone, procr, { id: 'mphone-procr', aLabel: mpA, bLabel: mpB, metric: 'erteleme', unit: 'num', lowerIsBetter: true }),
-    compare(dates, morningPhone, urges, { id: 'mphone-urges', aLabel: mpA, bLabel: mpB, metric: 'dürtü', unit: 'num', lowerIsBetter: true }),
     compare(dates, lateLook, energy, { id: 'mmin-energy', aLabel: llA, bLabel: llB, metric: 'enerji', unit: 'num', lowerIsBetter: false }),
     compare(dates, lateLook, focus, { id: 'mmin-focus', aLabel: llA, bLabel: llB, metric: 'odak süresi', unit: 'min', lowerIsBetter: false }),
     compare(dates, lateLook, mood, { id: 'mmin-mood', aLabel: llA, bLabel: llB, metric: 'mood', unit: 'num', lowerIsBetter: false }),
     compare(dates, lowSleep, mood, { id: 'sleep-mood', aLabel: '7 saatten az uyuduğun günlerde', bLabel: '7+ saat uyuduğunda', metric: 'mood', unit: 'num', lowerIsBetter: false }),
-    compare(dates, lowSleep, urges, { id: 'sleep-urges', aLabel: '7 saatten az uyuduğun günlerde', bLabel: '7+ saat uyuduğunda', metric: 'dürtü', unit: 'num', lowerIsBetter: true }),
-    compare(dates, lowSleep, procr, { id: 'sleep-procr', aLabel: '7 saatten az uyuduğun günlerde', bLabel: '7+ saat uyuduğunda', metric: 'erteleme', unit: 'num', lowerIsBetter: true }),
     compare(dates, highScreen, mood, { id: 'screen-mood', aLabel: screenA, bLabel: screenB, metric: 'mood', unit: 'num', lowerIsBetter: false }),
     compare(dates, highScreen, slip, { id: 'screen-slip', aLabel: screenA, bLabel: screenB, metric: 'bozulma oranı', unit: 'pct', lowerIsBetter: true }),
-    compare(dates, highScreen, urges, { id: 'screen-urges', aLabel: screenA, bLabel: screenB, metric: 'dürtü', unit: 'num', lowerIsBetter: true }),
-    compare(dates, morningDone, procr, { id: 'morning-procr', aLabel: 'Sabah rutinini tamamladığın günlerde', bLabel: 'tamamlamadığında', metric: 'erteleme', unit: 'num', lowerIsBetter: true }),
     compare(dates, morningDone, focus, { id: 'morning-focus', aLabel: 'Sabah rutinini tamamladığın günlerde', bLabel: 'tamamlamadığında', metric: 'odak süresi', unit: 'min', lowerIsBetter: false }),
     compare(dates, morningDone, mood, { id: 'morning-mood', aLabel: 'Sabah rutinini tamamladığın günlerde', bLabel: 'tamamlamadığında', metric: 'mood', unit: 'num', lowerIsBetter: false }),
     compare(dates, (d) => (focus(d) == null ? null : focus(d)! >= 60), mood, { id: 'focus-mood', aLabel: 'En az 1 saat odaklandığın günlerde', bLabel: 'daha az odaklandığında', metric: 'mood', unit: 'num', lowerIsBetter: false }),
-    compare(dates, (d) => (procr(d) == null ? null : procr(d)! >= 3), slip, { id: 'procr-slip', aLabel: '3+ kez ertelediğin günlerde', bLabel: 'daha az ertelediğinde', metric: 'bozulma oranı', unit: 'pct', lowerIsBetter: true }),
   ];
 
   const noScreen = !screenOn(data);

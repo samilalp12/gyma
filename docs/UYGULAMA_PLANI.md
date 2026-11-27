@@ -8,7 +8,7 @@ hedefler) kullanmak. iPhone'da ana ekrandan açılan bir sürüm.
 
 | Adım | Durum |
 |---|---|
-| Widget görünümü (`/widget`) — cam kart, kronometre, tuğla, işler, hedefler | ✅ hazır |
+| Widget görünümü (`/widget`) — kronometre, işler, not, hedefler, özet | ✅ hazır |
 | PWA manifest (iPhone/Mac'te "Ana Ekrana Ekle" ile tam ekran açılır) | ✅ hazır |
 | Odak seansları veritabanında tutuluyor → widget ve ana uygulama aynı seansı görür | ✅ hazır |
 | Tauri ile Mac uygulaması | ⏳ Rust kurulumu gerekiyor |

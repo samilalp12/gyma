@@ -14,9 +14,8 @@ import {
 import type { DayPart, Routine } from '../db/types';
 import { useData } from '../hooks/useAppData';
 import { DAY_PARTS } from '../lib/constants';
-import { brickOf } from '../lib/eisenhower';
 import { completion, dueRoutines, isRoutineDone } from '../lib/metrics';
-import { BrickCard, ImpUrgToggles, QuadrantBadge, TaskEditor } from './Eisenhower';
+import { ImpUrgToggles, QuadrantBadge, TaskEditor } from './Eisenhower';
 import { DragHandle, SortableItem, SortableList } from './SortableList';
 import { WeightInput } from './WeightCard';
 import { Card, Checkbox, cn, ProgressBar } from './ui';
@@ -31,8 +30,7 @@ export function DayTasksCard({ date, title, action, className }: { date: string;
   const [editing, setEditing] = useState<string | null>(null);
 
   const routines = dueRoutines(data, date);
-  // Günün Tuğlası listede değil, en üstte kendi kartında durur
-  const tasks = (data.tasksByDate.get(date) ?? []).filter((t) => !t.brick);
+  const tasks = data.tasksByDate.get(date) ?? [];
   const comp = completion(data, date);
   const isFuture = date > today;
 
@@ -53,7 +51,6 @@ export function DayTasksCard({ date, title, action, className }: { date: string;
 
   return (
     <Card className={className} title={title} action={action}>
-      <BrickCard date={date} />
       {comp.total > 0 && !isFuture && (
         <div className="mb-4 flex items-center gap-3">
           <ProgressBar value={comp.done / comp.total} />
@@ -63,7 +60,7 @@ export function DayTasksCard({ date, title, action, className }: { date: string;
         </div>
       )}
 
-      {routines.length + tasks.length === 0 && !brickOf(data, date) ? (
+      {routines.length + tasks.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
           Bu gün için madde yok. Aşağıya yazıp Enter’a bas.
         </p>

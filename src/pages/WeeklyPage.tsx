@@ -169,20 +169,6 @@ export function WeeklyPage() {
       delta: pctChange(s.hCur.morningAvgMin, s.hPrev.morningAvgMin),
     },
     {
-      label: 'Dürtü (günlük ort.)',
-      cur: s.hCur.urgesAvg?.toFixed(1) ?? '—',
-      prev: s.hPrev.urgesAvg?.toFixed(1) ?? '—',
-      delta: pctChange(s.hCur.urgesAvg, s.hPrev.urgesAvg),
-      lowerIsBetter: true,
-    },
-    {
-      label: 'Erteleme (günlük ort.)',
-      cur: s.hCur.procrastAvg?.toFixed(1) ?? '—',
-      prev: s.hPrev.procrastAvg?.toFixed(1) ?? '—',
-      delta: pctChange(s.hCur.procrastAvg, s.hPrev.procrastAvg),
-      lowerIsBetter: true,
-    },
-    {
       label: 'Gün skoru ort.',
       cur: cur.scoreAvg != null ? Math.round(cur.scoreAvg).toString() : '—',
       prev: prev.scoreAvg != null ? Math.round(prev.scoreAvg).toString() : '—',

@@ -1,4 +1,4 @@
-import { ArrowRightToLine, Minus, Plus, Settings2, Smartphone, Trash2 } from 'lucide-react';
+import { ArrowRightToLine, Plus, Settings2, Smartphone, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { addTask, deleteTask, moveTaskToNextDay, setRoutineDone, setTaskDone } from '../../db/actions';
@@ -176,7 +176,7 @@ export function StepScreen({ form, update }: StepProps) {
 
 /* ---------------- 2. Rutinler ve işler ---------------- */
 
-export function StepTasks({ date, form, update }: StepProps & { date: string }) {
+export function StepTasks({ date }: { date: string }) {
   const data = useData();
   const routines = dueRoutines(data, date);
   const tasks = data.tasksByDate.get(date) ?? [];
@@ -196,8 +196,6 @@ export function StepTasks({ date, form, update }: StepProps & { date: string }) 
   useHotkeys((key) => {
     const n = Number(key);
     if (n >= 1 && n <= 9 && items[n - 1]) void items[n - 1].toggle(!items[n - 1].done);
-    else if (key === '+' || key === '=') update({ procrastination: (form.procrastination ?? 0) + 1 });
-    else if (key === '-') update({ procrastination: Math.max(0, (form.procrastination ?? 0) - 1) });
   });
 
   const doneCount = items.filter((i) => i.done).length;
@@ -271,34 +269,11 @@ export function StepTasks({ date, form, update }: StepProps & { date: string }) 
           }}
         />
       </div>
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-3">
-        <div className="min-w-0">
-          <div className="text-sm font-medium">Bugün kaç kez erteledim?</div>
-          <div className="text-xs text-muted">Aklına geleni yapmayıp sonraya attığın ya da yarım bıraktığın her şey (+/− tuşları)</div>
-        </div>
-        <Counter value={form.procrastination} onChange={(v) => update({ procrastination: v })} />
-      </div>
     </div>
   );
 }
 
 /* ---------------- 3. Disiplin ---------------- */
-
-export function Counter({ value, onChange, max = 99 }: { value: number | null; onChange: (v: number) => void; max?: number }) {
-  const v = value ?? 0;
-  return (
-    <div className="inline-flex items-center rounded-xl border border-line bg-bg">
-      <button type="button" className="btn-icon h-9 w-9" onClick={() => onChange(Math.max(0, v - 1))} aria-label="Azalt">
-        <Minus size={15} />
-      </button>
-      <span className={cn('w-10 text-center text-lg font-semibold tabular-nums', value == null && 'text-muted')}>{v}</span>
-      <button type="button" className="btn-icon h-9 w-9" onClick={() => onChange(Math.min(max, v + 1))} aria-label="Artır">
-        <Plus size={15} />
-      </button>
-    </div>
-  );
-}
 
 function YesNo({
   question,
@@ -354,7 +329,7 @@ function YesNo({
 }
 
 export function StepDiscipline({ form, update }: StepProps) {
-  // Klavye: E/H aktif soruyu yanıtlar ve sonrakine geçer; rakamlar dürtü sayısını girer
+  // Klavye: E/H aktif soruyu yanıtlar ve sonrakine geçer
   const limit = morningLimit(useData());
   const [row, setRow] = useState<0 | 1 | 2>(form.clean == null ? 0 : form.porn == null ? 1 : 2);
 
@@ -376,9 +351,6 @@ export function StepDiscipline({ form, update }: StepProps) {
   useHotkeys((key) => {
     if (key === 'e' || key === 'y') answer(true);
     else if (key === 'h' || key === 'n') answer(false);
-    else if (/^[0-9]$/.test(key)) update({ urges: Number(key) });
-    else if (key === '+' || key === '=') update({ urges: (form.urges ?? 0) + 1 });
-    else if (key === '-') update({ urges: Math.max(0, (form.urges ?? 0) - 1) });
   });
 
   const t = form.trigger;
@@ -459,16 +431,9 @@ export function StepDiscipline({ form, update }: StepProps) {
             </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-bg px-4 py-3">
-          <div className="min-w-0">
-            <div className="text-sm font-medium">Kaç kez dürtüye kapıldım?</div>
-            <div className="text-xs text-muted">Başlayıp vazgeçtiysen de say</div>
-          </div>
-          <Counter value={form.urges} onChange={(v) => update({ urges: v })} />
-        </div>
       </div>
       <p className="mt-2 text-xs text-muted">
-        <Kbd>E</Kbd>/<Kbd>H</Kbd> sırayla üç soruyu yanıtlar · <Kbd>0</Kbd>–<Kbd>9</Kbd> dürtü sayısı
+        <Kbd>E</Kbd>/<Kbd>H</Kbd> sırayla soruları yanıtlar
       </p>
 
       {slipped && (
@@ -545,7 +510,7 @@ export function StepSleep({ date, form, update, onDone }: StepProps & { date: st
 
   return (
     <div>
-      <p className="mb-4 text-sm text-muted">{question} (ör. 7,5 ya da 7:30 — opsiyonel)</p>
+      <p className="mb-4 text-sm text-muted">{question}</p>
       <div className="flex items-center gap-3">
         <input
           ref={ref}
@@ -575,7 +540,6 @@ export function StepSleep({ date, form, update, onDone }: StepProps & { date: st
           </button>
         ))}
       </div>
-      <p className="mt-4 text-xs text-muted">Yetişkinler için önerilen aralık 7–9 saat.</p>
     </div>
   );
 }
@@ -695,9 +659,6 @@ export function StepNote({ form, update }: StepProps) {
         value={form.note}
         onChange={(e) => update({ note: e.target.value })}
       />
-      <p className="mt-2 text-xs text-muted">
-        <Kbd>Enter</Kbd> ile günü kapat.
-      </p>
     </div>
   );
 }

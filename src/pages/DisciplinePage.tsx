@@ -4,12 +4,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Heatmap } from '../components/Heatmap';
 import { MorningPhoneCard } from '../components/MorningPhoneCard';
 import { WeightCard } from '../components/WeightCard';
-import { Card, cn, Delta, EmptyState, PageHeader, Stat } from '../components/ui';
+import { Card, cn, EmptyState, PageHeader, Stat } from '../components/ui';
 import { useData } from '../hooks/useAppData';
 import { disciplineCell } from '../lib/cells';
-import { slotLabel, TIME_SLOTS } from '../lib/constants';
-import { addDaysISO, fmt, formatMinutes, isoWeekday, lastNDays, WEEKDAY_SHORT } from '../lib/date';
-import { avg, disciplineStats, habitStats, morningLimit, overallScreen, pctChange, screenOn } from '../lib/metrics';
+import { TIME_SLOTS } from '../lib/constants';
+import { formatMinutes, isoWeekday, monthName, monthToDate, WEEKDAY_SHORT } from '../lib/date';
+import { avg, disciplineStats, habitStats, morningLimit, overallScreen, screenOn } from '../lib/metrics';
 
 export function DisciplinePage() {
   const data = useData();
@@ -17,9 +17,7 @@ export function DisciplinePage() {
   const st = useMemo(() => disciplineStats(data), [data]);
   const habits = useMemo(
     () => ({
-      last30: habitStats(data, lastNDays(30, data.today)),
-      last7: habitStats(data, lastNDays(7, data.today)),
-      prev7: habitStats(data, lastNDays(7, addDaysISO(data.today, -7))),
+      month: habitStats(data, monthToDate(data.today)),
     }),
     [data],
   );
@@ -54,7 +52,7 @@ export function DisciplinePage() {
     };
   }, [data]);
 
-  if (st.totalEntered === 0 && habits.last30.morningEntered === 0) {
+  if (st.totalEntered === 0 && habits.month.morningEntered === 0) {
     return (
       <>
         <PageHeader title="Disiplin" />
@@ -72,7 +70,8 @@ export function DisciplinePage() {
     );
   }
 
-  const rate30 = st.last30Entered ? Math.round((st.last30Clean / st.last30Entered) * 100) : null;
+  const rateMonth = st.monthEntered ? Math.round((st.monthClean / st.monthEntered) * 100) : null;
+  const month = monthName(data.today);
   const maxSlot = Math.max(1, ...analysis.slots.map((s) => s.count));
   const maxCause = Math.max(1, ...analysis.causes.map((c) => c[1]));
   const riskiestDay = analysis.weekdays
@@ -96,15 +95,15 @@ export function DisciplinePage() {
           </div>
         </div>
         <div className="rounded-card border border-line bg-card p-4">
-          <div className="label">Son 30 gün</div>
+          <div className="label">Bu ay · {month}</div>
           <div className="mt-2 text-2xl font-semibold tabular-nums">
-            {st.last30Clean} <span className="text-base font-normal text-muted">temiz gün</span>
+            {st.monthClean} <span className="text-base font-normal text-muted">temiz gün</span>
           </div>
           <div className="mt-2 flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-card-2">
-              <div className="h-full rounded-full bg-accent" style={{ width: `${rate30 ?? 0}%` }} />
+              <div className="h-full rounded-full bg-accent" style={{ width: `${rateMonth ?? 0}%` }} />
             </div>
-            <span className="text-xs tabular-nums text-muted">%{rate30 ?? '—'}</span>
+            <span className="text-xs tabular-nums text-muted">%{rateMonth ?? '—'}</span>
           </div>
         </div>
         <div className="rounded-card border border-line bg-card p-4">
@@ -141,60 +140,40 @@ export function DisciplinePage() {
         )}
       </div>
 
-      <div className="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 grid gap-3 md:grid-cols-2">
         <Stat
-          label="Sabah telefonsuz · son 30 gün"
+          label={`Sabah telefonsuz · ${month}`}
           value={
-            habits.last30.morningEntered ? (
+            habits.month.morningEntered ? (
               <>
-                {habits.last30.morningOk}
-                <span className="text-base font-normal text-muted">/{habits.last30.morningEntered} gün</span>
+                {habits.month.morningOk}
+                <span className="text-base font-normal text-muted">/{habits.month.morningEntered} gün</span>
               </>
             ) : (
               '—'
             )
           }
-          tone={habits.last30.morningEntered ? 'good' : undefined}
+          tone={habits.month.morningEntered ? 'good' : undefined}
           sub={
-            habits.last30.morningEntered
-              ? `Seri ${st.morningCurrent} gün${habits.last30.morningAvgMin != null ? ` · ort. ${Math.round(habits.last30.morningAvgMin)} dk sonra bakış` : ''}`
+            habits.month.morningEntered
+              ? `Seri ${st.morningCurrent} gün${habits.month.morningAvgMin != null ? ` · ort. ${Math.round(habits.month.morningAvgMin)} dk sonra bakış` : ''}`
               : `Check-in’de “ilk ${morningLimit(data)} dk” sorusunu yanıtla`
           }
         />
         <Stat
-          label="Tetikleyici içerik · son 30 gün"
+          label={`Tetikleyici içerik · ${month}`}
           value={
-            habits.last30.pornEntered ? (
+            habits.month.pornEntered ? (
               <>
-                {habits.last30.pornFree}
-                <span className="text-base font-normal text-muted">/{habits.last30.pornEntered} gün içeriksiz</span>
+                {habits.month.pornFree}
+                <span className="text-base font-normal text-muted">/{habits.month.pornEntered} gün içeriksiz</span>
               </>
             ) : (
               '—'
             )
           }
-          tone={habits.last30.pornEntered ? 'good' : undefined}
+          tone={habits.month.pornEntered ? 'good' : undefined}
           sub={`İçeriksiz gün serisi: ${st.pornFreeCurrent} gün`}
-        />
-        <Stat
-          label="Dürtü · son 7 gün"
-          value={habits.last7.urgesAvg != null ? `${habits.last7.urgesAvg.toFixed(1)} / gün` : '—'}
-          sub={
-            <span className="flex flex-wrap items-center gap-1">
-              toplam {habits.last7.urgesTotal} · önceki 7 güne göre{' '}
-              <Delta value={pctChange(habits.last7.urgesAvg, habits.prev7.urgesAvg)} lowerIsBetter />
-            </span>
-          }
-        />
-        <Stat
-          label="Erteleme · son 7 gün"
-          value={habits.last7.procrastAvg != null ? `${habits.last7.procrastAvg.toFixed(1)} / gün` : '—'}
-          sub={
-            <span className="flex flex-wrap items-center gap-1">
-              {habits.last7.movedTasks} iş yarına taşındı · önceki 7 güne göre{' '}
-              <Delta value={pctChange(habits.last7.procrastAvg, habits.prev7.procrastAvg)} lowerIsBetter />
-            </span>
-          }
         />
       </div>
 
@@ -253,30 +232,6 @@ export function DisciplinePage() {
               )}
             </Card>
           </div>
-
-          <Card title="Tetikleyici notları">
-            <ul className="divide-y divide-line">
-              {analysis.broken.slice(0, 30).map((d) => (
-                <li key={d.date}>
-                  <button
-                    className="flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-left text-sm hover:text-accent"
-                    onClick={() => navigate(`/checkin/${d.date}?step=3`)}
-                  >
-                    <span className="w-24 shrink-0 tabular-nums text-muted">{fmt(d.date, 'd MMM EEE')}</span>
-                    {d.trigger?.slot && <span className="chip cursor-pointer">{slotLabel(d.trigger.slot)}</span>}
-                    {d.trigger?.place && <span className="chip cursor-pointer">{d.trigger.place}</span>}
-                    {d.trigger?.causes.map((c) => (
-                      <span key={c} className="chip cursor-pointer border-danger/40 text-danger">
-                        {c}
-                      </span>
-                    ))}
-                    {d.trigger?.note && <span className="text-muted">“{d.trigger.note}”</span>}
-                    {!d.trigger && <span className="text-xs text-muted">Not yok</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Card>
         </>
       )}
     </>

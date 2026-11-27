@@ -91,12 +91,11 @@ export function JournalPage() {
       </div>
 
       <Card
-        title="Önemli işler"
-        action={<span className="text-xs text-muted">Tamamlanan Ç1 + Ç2 işler · güne tıkla, git</span>}
+        title="Tamamlanan işler"
+        action={<span className="text-xs text-muted">Eklediğin her iş · güne tıkla, git</span>}
         className="mb-5"
       >
-        <Heatmap getCell={overallCell} onSelect={select} emptyLabel="Tamamlanan iş yok" legend={{ low: '0', high: '3+ önemli iş' }} />
-        <p className="mt-2 text-xs text-muted">Yalnızca Ç3/Ç4 bitirilen günler boş görünür: meşgul olmak ≠ önemli işi yapmak.</p>
+        <Heatmap getCell={overallCell} onSelect={select} emptyLabel="Tamamlanan iş yok" legend={{ low: '0', high: '3+ iş' }} />
       </Card>
 
       <Card
@@ -166,7 +165,7 @@ function RoutineRow({ routine, onEdit, onSelect }: { routine: Routine; onEdit: (
             <Flame size={13} /> {st.current} gün
           </span>
           <span className="tabular-nums">en uzun {st.longest}</span>
-          <span className="tabular-nums">30g %{st.last30Rate != null ? Math.round(st.last30Rate * 100) : '—'}</span>
+          <span className="tabular-nums">bu ay %{st.monthRate != null ? Math.round(st.monthRate * 100) : '—'}</span>
           <button className="btn-icon h-7 w-7" onClick={onEdit} title="Düzenle">
             <Pencil size={13} />
           </button>
